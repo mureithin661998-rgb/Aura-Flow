@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Debts – Shopkeeper Bot</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="dashboard.html" class="btn btn-ghost btn-sm">← Back</a>
+    <span class="nav-brand" id="shop-name-nav">Debt Tracker</span>
+    <div class="nav-right">
+      <span class="badge" id="type-badge"></span>
+      <button class="btn btn-primary btn-sm" id="new-debt-btn">+ Record Debt</button>
+    </div>
+  </nav>
+
+  <main class="page-main">
+    <div id="alert-banner" class="alert-banner hidden"></div>
+
+    <!-- Summary cards -->
+    <div class="summary-cards" id="debt-summary">
+      <div class="summary-card summary-card--danger">
+        <span class="summary-label">Outstanding</span>
+        <span class="summary-value" id="total-outstanding">KES 0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Active Debts</span>
+        <span class="summary-value" id="active-debts">0</span>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="toolbar">
+      <input type="search" id="debt-search" placeholder="Search by customer…"/>
+      <select id="debt-filter">
+        <option value="">All</option>
+        <option value="unpaid">Unpaid only</option>
+        <option value="paid">Paid only</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Description</th>
+            <th>Amount (KES)</th>
+            <th>Paid (KES)</th>
+            <th>Balance (KES)</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="debts-tbody">
+          <tr><td colspan="8" class="loading-placeholder">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- New Debt Modal -->
+  <div id="debt-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-overlay" id="debt-modal-overlay"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Record New Debt</h3>
+        <button class="btn btn-ghost modal-close" id="debt-close">✕</button>
+      </div>
+      <form id="debt-form" novalidate>
+        <div class="field">
+          <label for="debt-customer">Customer Name</label>
+          <input type="text" id="debt-customer" required/>
+        </div>
+        <div class="field">
+          <label for="debt-phone">Customer Phone (optional)</label>
+          <input type="tel" id="debt-phone" placeholder="07XX XXX XXX"/>
+        </div>
+        <div class="field">
+          <label for="debt-desc">Description</label>
+          <input type="text" id="debt-desc" placeholder="Items bought on credit"/>
+        </div>
+        <div class="field">
+          <label for="debt-amount">Amount (KES)</label>
+          <input type="number" id="debt-amount" min="1" step="0.01" required/>
+        </div>
+        <div class="field">
+          <label for="debt-due">Due Date (optional)</label>
+          <input type="date" id="debt-due"/>
+        </div>
+        <p class="form-error hidden" id="debt-form-error"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="debt-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="debt-submit-btn">
+            <span class="btn-text">Save Debt</span>
+            <span class="btn-spinner hidden">⏳</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="pay-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-overlay" id="pay-overlay"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Record Payment – <span id="pay-customer-name"></span></h3>
+        <button class="btn btn-ghost" id="pay-close">✕</button>
+      </div>
+      <p>Balance: <strong id="pay-balance"></strong></p>
+      <input type="hidden" id="pay-debt-id"/>
+      <div class="field">
+        <label for="pay-amount">Payment Amount (KES)</label>
+        <input type="number" id="pay-amount" min="1" step="0.01" required/>
+      </div>
+      <p class="form-error hidden" id="pay-error"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="pay-cancel">Cancel</button>
+        <button class="btn btn-primary" id="pay-confirm">
+          <span class="btn-text">Record Payment</span>
+          <span class="btn-spinner hidden">⏳</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/debts.js"></script>
+</body>
+</html>

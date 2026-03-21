@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shopkeeper Bot – Login</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="brand">
+      <span class="brand-icon">🏪</span>
+      <h1>Shopkeeper Bot</h1>
+      <p>Smart POS for every business</p>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab active" data-tab="login">Sign In</button>
+      <button class="tab" data-tab="register">Register</button>
+    </div>
+
+    <!-- Login form -->
+    <form id="login-form" class="auth-form active" novalidate>
+      <div class="field">
+        <label for="login-phone">Phone Number</label>
+        <input type="tel" id="login-phone" placeholder="0712 345 678" autocomplete="tel" required/>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+        <span class="btn-text">Sign In</span>
+        <span class="btn-spinner hidden">⏳</span>
+      </button>
+      <p class="form-error hidden" id="login-error"></p>
+    </form>
+
+    <!-- Register form -->
+    <form id="register-form" class="auth-form" novalidate>
+      <div class="field">
+        <label for="reg-name">Full Name</label>
+        <input type="text" id="reg-name" placeholder="Jane Wanjiku" autocomplete="name" required/>
+      </div>
+      <div class="field">
+        <label for="reg-phone">Phone Number</label>
+        <input type="tel" id="reg-phone" placeholder="0712 345 678" autocomplete="tel" required/>
+      </div>
+      <div class="field">
+        <label for="reg-password">Password</label>
+        <input type="password" id="reg-password" placeholder="8+ characters" autocomplete="new-password" required minlength="8"/>
+      </div>
+      <div class="field">
+        <label for="reg-confirm">Confirm Password</label>
+        <input type="password" id="reg-confirm" placeholder="Repeat password" autocomplete="new-password" required/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="register-btn">
+        <span class="btn-text">Create Account</span>
+        <span class="btn-spinner hidden">⏳</span>
+      </button>
+      <p class="form-error hidden" id="register-error"></p>
+    </form>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Tab switching
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".auth-form").forEach(f => f.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab + "-form").classList.add("active");
+      });
+    });
+
+    // Login
+    document.getElementById("login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("login-btn");
+      const errEl = document.getElementById("login-error");
+      setLoading(btn, true);
+      errEl.classList.add("hidden");
+      try {
+        const data = await api.post("/api/login", {
+          phone: document.getElementById("login-phone").value.trim(),
+          password: document.getElementById("login-password").value,
+        });
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        errEl.textContent = err.message || "Login failed";
+        errEl.classList.remove("hidden");
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    // Register
+    document.getElementById("register-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("register-btn");
+      const errEl = document.getElementById("register-error");
+      const pw = document.getElementById("reg-password").value;
+      const cf = document.getElementById("reg-confirm").value;
+      if (pw !== cf) {
+        errEl.textContent = "Passwords do not match";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      setLoading(btn, true);
+      errEl.classList.add("hidden");
+      try {
+        const data = await api.post("/api/register", {
+          name: document.getElementById("reg-name").value.trim(),
+          phone: document.getElementById("reg-phone").value.trim(),
+          password: pw,
+        });
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        errEl.textContent = err.message || "Registration failed";
+        errEl.classList.remove("hidden");
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    // Redirect if already logged in
+    if (localStorage.getItem("token")) window.location.href = "dashboard.html";
+  </script>
+</body>
+</html>

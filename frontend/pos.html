@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>POS – Shopkeeper Bot</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body class="pos-page">
+  <nav class="topnav">
+    <a href="dashboard.html" class="btn btn-ghost btn-sm">← Back</a>
+    <span class="nav-brand" id="shop-name-nav">POS</span>
+    <div class="nav-right">
+      <span class="badge" id="type-badge"></span>
+      <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+    </div>
+  </nav>
+
+  <div class="pos-layout">
+    <!-- LEFT: Product catalog -->
+    <section class="pos-catalog">
+      <div class="catalog-toolbar">
+        <input type="search" id="product-search" placeholder="Search products…" autocomplete="off"/>
+        <select id="category-filter"><option value="">All categories</option></select>
+      </div>
+      <div id="product-grid" class="product-grid"></div>
+    </section>
+
+    <!-- RIGHT: Cart + checkout -->
+    <aside class="pos-cart">
+      <h3>Cart <span id="cart-count" class="badge badge-primary">0</span></h3>
+      <div id="cart-items" class="cart-items">
+        <p class="cart-empty">No items yet</p>
+      </div>
+
+      <div class="cart-totals">
+        <div class="total-row"><span>Subtotal</span><span id="subtotal">KES 0.00</span></div>
+        <div class="total-row total-row--big"><span>Total</span><span id="grand-total">KES 0.00</span></div>
+      </div>
+
+      <div class="cart-actions">
+        <div class="field">
+          <label for="payment-method">Payment</label>
+          <select id="payment-method">
+            <option value="cash">Cash</option>
+            <option value="mpesa">M-Pesa</option>
+            <option value="debt">Record as Debt</option>
+          </select>
+        </div>
+        <div id="mpesa-phone-row" class="field hidden">
+          <label for="mpesa-phone">M-Pesa Phone</label>
+          <input type="tel" id="mpesa-phone" placeholder="07XX XXX XXX"/>
+        </div>
+        <div id="debt-customer-row" class="field hidden">
+          <label for="debt-customer">Customer Name</label>
+          <input type="text" id="debt-customer" placeholder="Customer name"/>
+        </div>
+        <button class="btn btn-primary btn-full" id="checkout-btn" disabled>
+          <span class="btn-text">Checkout</span>
+          <span class="btn-spinner hidden">⏳</span>
+        </button>
+        <button class="btn btn-ghost btn-full btn-sm" id="clear-cart-btn">Clear Cart</button>
+      </div>
+
+      <!-- Receipt -->
+      <div id="receipt" class="receipt hidden">
+        <h4>🧾 Sale Recorded</h4>
+        <p id="receipt-text"></p>
+        <button class="btn btn-outline btn-sm" id="receipt-close">Done</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Quantity modal -->
+  <div id="qty-modal" class="modal hidden" role="dialog">
+    <div class="modal-overlay" id="qty-overlay"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="qty-product-name">Add to cart</h3>
+        <button class="btn btn-ghost modal-close" id="qty-close">✕</button>
+      </div>
+      <div class="field">
+        <label for="qty-input">Quantity</label>
+        <input type="number" id="qty-input" min="1" value="1"/>
+        <small id="qty-available"></small>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="qty-cancel">Cancel</button>
+        <button class="btn btn-primary" id="qty-confirm">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/pos.js"></script>
+</body>
+</html>

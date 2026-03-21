@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reports – Shopkeeper Bot</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="dashboard.html" class="btn btn-ghost btn-sm">← Back</a>
+    <span class="nav-brand" id="shop-name-nav">Profit Reports</span>
+    <div class="nav-right">
+      <span class="badge" id="type-badge"></span>
+    </div>
+  </nav>
+
+  <main class="page-main">
+    <div id="alert-banner" class="alert-banner hidden"></div>
+
+    <!-- Date range picker -->
+    <div class="toolbar">
+      <div class="field field-inline">
+        <label for="from-date">From</label>
+        <input type="date" id="from-date"/>
+      </div>
+      <div class="field field-inline">
+        <label for="to-date">To</label>
+        <input type="date" id="to-date"/>
+      </div>
+      <button class="btn btn-outline btn-sm" id="load-report-btn">Load Report</button>
+    </div>
+
+    <!-- LOCK SCREEN shown when profit is locked for today -->
+    <div id="lock-screen" class="lock-screen hidden">
+      <div class="lock-card">
+        <div class="lock-icon">🔒</div>
+        <h3>Profit Report Locked</h3>
+        <p>Pay <strong>KES 20</strong> via M-Pesa to unlock today's profit report.</p>
+        <div class="field">
+          <label for="unlock-phone">Your M-Pesa Phone</label>
+          <input type="tel" id="unlock-phone" placeholder="07XX XXX XXX"/>
+        </div>
+        <button class="btn btn-primary" id="unlock-btn">
+          <span class="btn-text">Unlock for KES 20</span>
+          <span class="btn-spinner hidden">⏳</span>
+        </button>
+        <p class="form-error hidden" id="unlock-error"></p>
+        <p class="hint">An STK push will be sent to your phone.</p>
+        <div id="unlock-pending" class="unlock-pending hidden">
+          <p>⏳ Waiting for payment confirmation…</p>
+          <button class="btn btn-ghost btn-sm" id="check-unlock-btn">Check status</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORT CONTENT – shown after unlock or for past dates -->
+    <div id="report-content" class="hidden">
+      <!-- Summary cards -->
+      <div class="summary-cards" id="summary-cards">
+        <div class="summary-card summary-card--green">
+          <span class="summary-label">Total Revenue</span>
+          <span class="summary-value" id="r-revenue">KES 0</span>
+        </div>
+        <div class="summary-card summary-card--green">
+          <span class="summary-label">Gross Profit</span>
+          <span class="summary-value" id="r-profit">KES 0</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Sales Count</span>
+          <span class="summary-value" id="r-sales">0</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Avg Sale</span>
+          <span class="summary-value" id="r-avg">KES 0</span>
+        </div>
+      </div>
+
+      <!-- Daily breakdown table -->
+      <h3 class="section-title">Daily Breakdown</h3>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Sales</th>
+              <th>Revenue (KES)</th>
+              <th>Profit (KES)</th>
+            </tr>
+          </thead>
+          <tbody id="report-tbody">
+            <tr><td colspan="4" class="loading-placeholder">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Top products -->
+      <h3 class="section-title">Top Products</h3>
+      <div id="top-products" class="top-products-grid"></div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

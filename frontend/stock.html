@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stock – Shopkeeper Bot</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="dashboard.html" class="btn btn-ghost btn-sm">← Back</a>
+    <span class="nav-brand" id="shop-name-nav">Stock Management</span>
+    <div class="nav-right">
+      <span class="badge" id="type-badge"></span>
+      <button class="btn btn-primary btn-sm" id="new-product-btn">+ Add Product</button>
+    </div>
+  </nav>
+
+  <main class="page-main">
+    <div id="alert-banner" class="alert-banner hidden"></div>
+
+    <!-- Filters -->
+    <div class="toolbar">
+      <input type="search" id="stock-search" placeholder="Search products…"/>
+      <select id="stock-category">
+        <option value="">All categories</option>
+      </select>
+      <label class="toggle-label">
+        <input type="checkbox" id="low-stock-only"/> Low stock only
+      </label>
+    </div>
+
+    <!-- Stock alerts -->
+    <div id="stock-alerts" class="alerts-section hidden"></div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table class="data-table" id="stock-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Buying (KES)</th>
+            <th>Selling (KES)</th>
+            <th>Stock</th>
+            <th>Expiry</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="stock-tbody">
+          <tr><td colspan="7" class="loading-placeholder">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Add / Edit Product Modal -->
+  <div id="product-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-overlay" id="product-modal-overlay"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="product-modal-title">Add Product</h3>
+        <button class="btn btn-ghost modal-close" id="product-close">✕</button>
+      </div>
+      <form id="product-form" novalidate>
+        <input type="hidden" id="product-id"/>
+        <div class="form-grid">
+          <div class="field">
+            <label for="p-name">Product Name</label>
+            <input type="text" id="p-name" required/>
+          </div>
+          <div class="field">
+            <label for="p-category">Category</label>
+            <input type="text" id="p-category" placeholder="e.g. Beverages"/>
+          </div>
+          <div class="field">
+            <label for="p-buying">Buying Price (KES)</label>
+            <input type="number" id="p-buying" min="0" step="0.01" required/>
+          </div>
+          <div class="field">
+            <label for="p-selling">Selling Price (KES)</label>
+            <input type="number" id="p-selling" min="0" step="0.01" required/>
+          </div>
+          <div class="field">
+            <label for="p-stock">Initial Stock</label>
+            <input type="number" id="p-stock" min="0" value="0" required/>
+          </div>
+          <div class="field">
+            <label for="p-unit">Unit</label>
+            <input type="text" id="p-unit" placeholder="pcs / kg / litres"/>
+          </div>
+          <div class="field">
+            <label for="p-threshold">Low Stock Alert at</label>
+            <input type="number" id="p-threshold" min="0" value="5"/>
+          </div>
+          <div class="field">
+            <label for="p-barcode">Barcode (optional)</label>
+            <input type="text" id="p-barcode"/>
+          </div>
+          <div class="field field-full">
+            <label for="p-expiry">Expiry Date (optional)</label>
+            <input type="date" id="p-expiry"/>
+          </div>
+        </div>
+        <p class="form-error hidden" id="product-form-error"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="product-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="product-submit-btn">
+            <span class="btn-text">Save</span>
+            <span class="btn-spinner hidden">⏳</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Restock Modal -->
+  <div id="restock-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-overlay" id="restock-overlay"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Restock: <span id="restock-product-name"></span></h3>
+        <button class="btn btn-ghost" id="restock-close">✕</button>
+      </div>
+      <div class="field">
+        <label for="restock-qty">Quantity to Add</label>
+        <input type="number" id="restock-qty" min="1" value="1"/>
+      </div>
+      <div class="field">
+        <label for="restock-cost">New Buying Price (optional)</label>
+        <input type="number" id="restock-cost" min="0" step="0.01" placeholder="Leave blank to keep current"/>
+      </div>
+      <p class="form-error hidden" id="restock-error"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="restock-cancel">Cancel</button>
+        <button class="btn btn-primary" id="restock-confirm">
+          <span class="btn-text">Restock</span>
+          <span class="btn-spinner hidden">⏳</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/stock.js"></script>
+</body>
+</html>

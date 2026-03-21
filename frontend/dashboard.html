@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – Shopkeeper Bot</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <!-- Top Nav -->
+  <nav class="topnav">
+    <span class="nav-brand">🏪 Shopkeeper Bot</span>
+    <div class="nav-right">
+      <span class="nav-user" id="nav-user"></span>
+      <button class="btn btn-ghost btn-sm" id="logout-btn">Sign out</button>
+    </div>
+  </nav>
+
+  <main class="page-main">
+    <!-- Alert banner -->
+    <div id="alert-banner" class="alert-banner hidden"></div>
+
+    <!-- Header row -->
+    <div class="page-header">
+      <h2>My Shops</h2>
+      <button class="btn btn-primary btn-sm" id="new-shop-btn">+ New Shop</button>
+    </div>
+
+    <!-- Notification summary bar -->
+    <div id="notification-bar" class="notif-bar hidden"></div>
+
+    <!-- Shop list -->
+    <div id="shops-grid" class="shops-grid loading-placeholder">
+      <p>Loading…</p>
+    </div>
+  </main>
+
+  <!-- New Shop Modal -->
+  <div id="shop-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-overlay" id="modal-overlay"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Create New Shop</h3>
+        <button class="btn btn-ghost modal-close" id="close-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="shop-form" novalidate>
+        <div class="field">
+          <label for="shop-name">Shop Name</label>
+          <input type="text" id="shop-name" placeholder="e.g. Mama Mboga Minimart" required/>
+        </div>
+        <div class="field">
+          <label for="business-type">Business Type</label>
+          <select id="business-type" required>
+            <option value="">-- Select type --</option>
+            <option value="minimart">Mini-mart</option>
+            <option value="chemist">Chemist</option>
+            <option value="hardware">Hardware</option>
+            <option value="wineandspirits">Wine &amp; Spirits</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="shop-location">Location (optional)</label>
+          <input type="text" id="shop-location" placeholder="e.g. Westlands, Nairobi"/>
+        </div>
+        <p class="form-error hidden" id="shop-form-error"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="shop-submit-btn">
+            <span class="btn-text">Create Shop</span>
+            <span class="btn-spinner hidden">⏳</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    requireAuth();
+
+    const user = getUser();
+    document.getElementById("nav-user").textContent = user?.name || user?.phone || "";
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      api.post("/api/logout").catch(() => {}).finally(() => {
+        localStorage.clear();
+        window.location.href = "index.html";
+      });
+    });
+
+    // ── Load shops ────────────────────────────────────────────────────────────
+    async function loadShops() {
+      const grid = document.getElementById("shops-grid");
+      try {
+        const data = await api.get("/api/shops");
+        const shops = data.shops || [];
+        if (!shops.length) {
+          grid.innerHTML = `<div class="empty-state">
+            <p>You have no shops yet.</p>
+            <button class="btn btn-primary" onclick="openModal()">Create your first shop</button>
+          </div>`;
+          return;
+        }
+        grid.innerHTML = shops.map(s => shopCard(s)).join("");
+        // Load notifications for each shop
+        shops.forEach(s => loadNotifSummary(s.id));
+      } catch (err) {
+        grid.innerHTML = `<p class="error-text">Failed to load shops: ${escHtml(err.message)}</p>`;
+      }
+    }
+
+    function shopCard(shop) {
+      const typeLabel = {minimart:"Mini-mart",chemist:"Chemist",hardware:"Hardware",wineandspirits:"Wine & Spirits"};
+      const typeIcon  = {minimart:"🛒",chemist:"💊",hardware:"🔧",wineandspirits:"🍷"};
+      const icon = typeIcon[shop.business_type] || "🏪";
+      const label = typeLabel[shop.business_type] || shop.business_type;
+      return `<div class="shop-card" data-id="${shop.id}" data-type="${escAttr(shop.business_type)}">
+        <div class="shop-card-icon">${icon}</div>
+        <div class="shop-card-info">
+          <strong>${escHtml(shop.name)}</strong>
+          <span class="badge badge-${escAttr(shop.business_type)}">${label}</span>
+          ${shop.location ? `<small>${escHtml(shop.location)}</small>` : ""}
+        </div>
+        <div class="shop-card-notif" id="notif-${shop.id}"></div>
+        <div class="shop-card-actions">
+          <a href="pos.html?shop=${shop.id}" class="btn btn-primary btn-sm">Open POS</a>
+          <a href="stock.html?shop=${shop.id}" class="btn btn-outline btn-sm">Stock</a>
+          <a href="debts.html?shop=${shop.id}" class="btn btn-outline btn-sm">Debts</a>
+          <a href="reports.html?shop=${shop.id}" class="btn btn-outline btn-sm">Reports</a>
+        </div>
+      </div>`;
+    }
+
+    async function loadNotifSummary(shopId) {
+      try {
+        const d = await api.get(`/api/shops/${shopId}/notifications`);
+        const s = d.summary;
+        const el = document.getElementById(`notif-${shopId}`);
+        if (!el) return;
+        const issues = [];
+        if (s.out_of_stock_count) issues.push(`<span class="badge badge-danger">${s.out_of_stock_count} out of stock</span>`);
+        if (s.low_stock_count) issues.push(`<span class="badge badge-warning">${s.low_stock_count} low stock</span>`);
+        if (s.expired_count) issues.push(`<span class="badge badge-danger">${s.expired_count} expired</span>`);
+        if (s.expiry_soon_count) issues.push(`<span class="badge badge-warning">${s.expiry_soon_count} expiring</span>`);
+        if (s.unpaid_debts_count) issues.push(`<span class="badge badge-info">${s.unpaid_debts_count} debts</span>`);
+        el.innerHTML = issues.join(" ");
+      } catch (_) { /* ignore */ }
+    }
+
+    // ── Modal ─────────────────────────────────────────────────────────────────
+    function openModal() {
+      document.getElementById("shop-modal").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("shop-modal").classList.add("hidden");
+      document.getElementById("shop-form").reset();
+      document.getElementById("shop-form-error").classList.add("hidden");
+    }
+
+    document.getElementById("new-shop-btn").addEventListener("click", openModal);
+    document.getElementById("close-modal").addEventListener("click", closeModal);
+    document.getElementById("cancel-modal").addEventListener("click", closeModal);
+    document.getElementById("modal-overlay").addEventListener("click", closeModal);
+
+    document.getElementById("shop-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("shop-submit-btn");
+      const errEl = document.getElementById("shop-form-error");
+      setLoading(btn, true);
+      errEl.classList.add("hidden");
+      try {
+        await api.post("/api/shops", {
+          name: document.getElementById("shop-name").value.trim(),
+          business_type: document.getElementById("business-type").value,
+          location: document.getElementById("shop-location").value.trim(),
+        });
+        closeModal();
+        loadShops();
+      } catch (err) {
+        errEl.textContent = err.message || "Failed to create shop";
+        errEl.classList.remove("hidden");
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    loadShops();
+  </script>
+</body>
+</html>
