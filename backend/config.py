@@ -25,8 +25,13 @@ class Config:
     MPESA_CALLBACK_URL = os.getenv("MPESA_CALLBACK_URL", "")
     PROFIT_UNLOCK_AMOUNT = 20  # KES
 
-    # CORS
-    ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*")
+    # CORS – parsed as a list so Flask-CORS / SocketIO get proper per-origin matching
+    _origins_raw = os.getenv("ALLOWED_ORIGINS", "*")
+    ALLOWED_ORIGINS = (
+        "*"
+        if _origins_raw.strip() == "*"
+        else [o.strip() for o in _origins_raw.split(",") if o.strip()]
+    )
 
     # WebSocket
     WS_PING_INTERVAL = 25

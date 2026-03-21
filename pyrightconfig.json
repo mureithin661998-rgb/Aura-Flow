@@ -1,0 +1,7 @@
+{
+  "venvPath": "c:/Users/morris/Documents",
+  "venv": ".venv",
+  "pythonVersion": "3.13",
+  "include": ["backend"],
+  "reportMissingImports": false
+}
