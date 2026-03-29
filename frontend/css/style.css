@@ -56,7 +56,7 @@ small { font-size: .8rem; color: var(--text-muted); }
   padding: .5rem 1rem; border-radius: var(--radius);
   font-size: .9rem; font-weight: 500; cursor: pointer;
   border: 1.5px solid transparent; transition: all .15s;
-  white-space: nowrap; user-select: none;
+  white-space: nowrap; -webkit-user-select: none; user-select: none;
 }
 .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
@@ -267,6 +267,32 @@ small { font-size: .8rem; color: var(--text-muted); }
 .tp-profit { font-size: .9rem; color: var(--primary); font-weight: 700; }
 
 /* ── Debt summary ─────────────────────────────────────────────────────────── */
+.madeni-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.madeni-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem;
+}
+
+.madeni-panel h3 {
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.madeni-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
 
 /* ── Scrollbar ────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }

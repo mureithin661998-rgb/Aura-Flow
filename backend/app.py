@@ -17,7 +17,9 @@ from routes.stock_routes import stock_bp
 from routes.sales_routes import sales_bp
 from routes.debt_routes import debts_bp
 from routes.profit_routes import profit_bp
+from routes.payment_routes import payments_bp
 from routes.notification_routes import notifications_bp
+from routes.admin_routes import admin_bp
 
 # ── logging ───────────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -32,6 +34,10 @@ def create_app(config: Config | None = None) -> tuple[Flask, SocketIO]:
 
     if config is None:
         config = Config()
+
+    # Fail fast on insecure production configuration (secrets, CORS, callback URLs,
+    # and mock-payment mode are validated in Config).
+    config.validate_production_config()
 
     # ── CORS ──────────────────────────────────────────────────────────────────
     CORS(
@@ -64,7 +70,9 @@ def create_app(config: Config | None = None) -> tuple[Flask, SocketIO]:
     app.register_blueprint(sales_bp, url_prefix=prefix)
     app.register_blueprint(debts_bp, url_prefix=prefix)
     app.register_blueprint(profit_bp, url_prefix=prefix)
+    app.register_blueprint(payments_bp, url_prefix=prefix)
     app.register_blueprint(notifications_bp, url_prefix=prefix)
+    app.register_blueprint(admin_bp)
 
     # ── health check ──────────────────────────────────────────────────────────
     @app.route("/health")

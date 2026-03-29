@@ -1,6 +1,4 @@
 import base64
-import hashlib
-import hmac
 import logging
 import time
 from datetime import datetime
@@ -15,6 +13,19 @@ SANDBOX_BASE = "https://sandbox.safaricom.co.ke"
 PROD_BASE = "https://api.safaricom.co.ke"
 
 _token_cache: dict = {"token": None, "expires_at": 0}
+
+_PLACEHOLDER_VALUES = {
+    "",
+    "your_consumer_key_here",
+    "your_consumer_secret_here",
+    "your_passkey_here",
+    "changeme",
+    "change-me",
+}
+
+
+class PaymentUnavailableError(Exception):
+    """Raised when Daraja credentials are missing and mock mode is disabled."""
 
 
 def _base_url() -> str:
@@ -49,23 +60,64 @@ def _generate_password(shortcode: str, passkey: str, timestamp: str) -> str:
     return base64.b64encode(raw.encode()).decode()
 
 
-def initiate_stk_push(phone: str, amount: int, account_ref: str, description: str) -> dict:
+def is_mock_mode_enabled() -> bool:
+    return bool(Config.MPESA_MOCK_MODE)
+
+
+def _is_real_secret(value: str | None) -> bool:
+    normalized = (value or "").strip().lower()
+    return normalized not in _PLACEHOLDER_VALUES
+
+
+def is_mpesa_configured() -> bool:
+    # Treat default placeholder values as not configured so local mock mode is usable.
+    return all([
+        _is_real_secret(Config.MPESA_CONSUMER_KEY),
+        _is_real_secret(Config.MPESA_CONSUMER_SECRET),
+        _is_real_secret(Config.MPESA_PASSKEY),
+        bool((Config.MPESA_CALLBACK_URL or "").strip()),
+    ])
+
+
+def is_mpesa_b2c_configured() -> bool:
+    return all([
+        _is_real_secret(Config.MPESA_CONSUMER_KEY),
+        _is_real_secret(Config.MPESA_CONSUMER_SECRET),
+        bool((Config.MPESA_B2C_SHORTCODE or "").strip()),
+        bool((Config.MPESA_B2C_INITIATOR_NAME or "").strip()),
+        _is_real_secret(Config.MPESA_B2C_SECURITY_CREDENTIAL),
+        bool((Config.MPESA_B2C_RESULT_URL or "").strip()),
+        bool((Config.MPESA_B2C_TIMEOUT_URL or "").strip()),
+    ])
+
+
+def initiate_stk_push(
+    phone: str,
+    amount: int,
+    account_ref: str,
+    description: str,
+    callback_url_override: str | None = None,
+) -> dict:
     """Send STK push. Raises on failure. Returns Safaricom response dict."""
     shortcode = Config.MPESA_SHORTCODE
     passkey = Config.MPESA_PASSKEY
-    callback_url = Config.MPESA_CALLBACK_URL
+    # secured_callback_url() appends ?token=<MPESA_CALLBACK_SECRET> so
+    # Safaricom echoes the secret back on every notification, enabling
+    # mpesa_security.validate_mpesa_callback() to reject forgeries.
+    callback_url = Config.secured_callback_url(callback_url_override)
 
-    if not all([Config.MPESA_CONSUMER_KEY, Config.MPESA_CONSUMER_SECRET, passkey, callback_url]):
-        # Development mock
-        logger.warning("M-Pesa not fully configured — returning mock STK response")
-        return {
-            "MerchantRequestID": f"MOCK-{account_ref[:8]}",
-            "CheckoutRequestID": f"ws_CO_MOCK_{account_ref[:10]}",
-            "ResponseCode": "0",
-            "ResponseDescription": "Success. Request accepted for processing",
-            "CustomerMessage": "Success. Request accepted for processing",
-            "_mock": True,
-        }
+    if not is_mpesa_configured():
+        if is_mock_mode_enabled():
+            logger.warning("M-Pesa not fully configured — returning mock STK response")
+            return {
+                "MerchantRequestID": f"MOCK-{account_ref[:8]}",
+                "CheckoutRequestID": f"ws_CO_MOCK_{account_ref[:10]}",
+                "ResponseCode": "0",
+                "ResponseDescription": "Success. Request accepted for processing",
+                "CustomerMessage": "Success. Request accepted for processing",
+                "_mock": True,
+            }
+        raise PaymentUnavailableError("Daraja credentials are missing")
 
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     password = _generate_password(shortcode, passkey, timestamp)
@@ -105,3 +157,48 @@ def normalize_phone(phone: str) -> str:
     if not phone.startswith("254") or len(phone) != 12:
         raise ValueError(f"Invalid Kenyan phone number: {phone}")
     return phone
+
+
+def initiate_b2c_payout(
+    phone: str,
+    amount: int,
+    account_ref: str,
+    remarks: str = "Referral Reward",
+) -> dict:
+    """Send B2C payout request to M-Pesa Daraja."""
+    normalized_phone = normalize_phone(phone)
+
+    if not is_mpesa_b2c_configured():
+        if is_mock_mode_enabled():
+            logger.warning("M-Pesa B2C not fully configured - returning mock payout response")
+            return {
+                "ConversationID": f"MOCK-C2B-{account_ref[:10]}",
+                "OriginatorConversationID": f"MOCK-ORG-{account_ref[:10]}",
+                "ResponseCode": "0",
+                "ResponseDescription": "Accept the service request successfully.",
+                "_mock": True,
+            }
+        raise PaymentUnavailableError("Daraja B2C credentials are missing")
+
+    token = _get_access_token()
+    payload = {
+        "InitiatorName": Config.MPESA_B2C_INITIATOR_NAME,
+        "SecurityCredential": Config.MPESA_B2C_SECURITY_CREDENTIAL,
+        "CommandID": Config.MPESA_B2C_COMMAND_ID,
+        "Amount": int(amount),
+        "PartyA": Config.MPESA_B2C_SHORTCODE,
+        "PartyB": normalized_phone,
+        "Remarks": remarks[:100],
+        "QueueTimeOutURL": Config.secured_b2c_timeout_url(),
+        "ResultURL": Config.secured_b2c_result_url(),
+        "Occasion": account_ref[:100],
+    }
+
+    resp = httpx.post(
+        f"{_base_url()}/mpesa/b2c/v1/paymentrequest",
+        json=payload,
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=30,
+    )
+    resp.raise_for_status()
+    return resp.json()

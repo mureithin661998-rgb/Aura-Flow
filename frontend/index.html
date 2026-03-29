@@ -112,10 +112,12 @@
       setLoading(btn, true);
       errEl.classList.add("hidden");
       try {
+        const referralContext = getReferralContextFromUrl();
         const data = await api.post("/api/register", {
           name: document.getElementById("reg-name").value.trim(),
           phone: document.getElementById("reg-phone").value.trim(),
           password: pw,
+          ...referralContext,
         });
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));

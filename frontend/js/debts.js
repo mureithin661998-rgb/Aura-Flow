@@ -20,10 +20,38 @@ async function loadDebts() {
     allDebts = data.debts || [];
     document.getElementById("total-outstanding").textContent = fmtCurrency(data.total_outstanding || 0);
     document.getElementById("active-debts").textContent = allDebts.filter(d => !d.is_paid).length;
+    renderMadeniDashboard(data.dashboard || {}, data.risk_flags || []);
     filterAndRender();
   } catch (err) {
     tbody.innerHTML = `<tr><td colspan="8" class="error-text">${escHtml(err.message)}</td></tr>`;
   }
+}
+
+function renderMadeniDashboard(dashboard, riskFlags) {
+  const groups = dashboard.groups || {};
+  const g0 = groups["0_7_days"] || { amount: 0 };
+  const g1 = groups["8_30_days"] || { amount: 0 };
+  const g2 = groups["30_plus_days"] || { amount: 0 };
+  document.getElementById("bucket-0-7").textContent = fmtCurrency(g0.amount || 0);
+  document.getElementById("bucket-8-30").textContent = fmtCurrency(g1.amount || 0);
+  document.getElementById("bucket-30-plus").textContent = fmtCurrency(g2.amount || 0);
+
+  const remindersEl = document.getElementById("madeni-reminders");
+  const reminders = dashboard.reminders || [];
+  remindersEl.innerHTML = reminders.length
+    ? reminders.map(r => `<li>${escHtml(r.message || "Reminder")}</li>`).join("")
+    : `<li class="text-muted">No reminders.</li>`;
+
+  const riskEl = document.getElementById("madeni-risks");
+  riskEl.innerHTML = riskFlags.length
+    ? riskFlags.map(r => `<li class="text-danger">${escHtml(r.warning || "Risk detected")}</li>`).join("")
+    : `<li class="text-muted">No active risks.</li>`;
+
+  const overdueEl = document.getElementById("madeni-overdue");
+  const overdue = dashboard.overdue_customers || [];
+  overdueEl.innerHTML = overdue.length
+    ? overdue.map(c => `<li>${escHtml(c.customer_name)} - <strong>${fmtCurrency(c.balance)}</strong></li>`).join("")
+    : `<li class="text-muted">No overdue debts.</li>`;
 }
 
 function filterAndRender() {
@@ -44,10 +72,12 @@ function renderDebts(list) {
     return;
   }
   tbody.innerHTML = list.map(d => {
-    const balance = d.amount - d.amount_paid;
+    const balance = d.balance ?? (d.amount - d.amount_paid);
     const statusBadge = d.is_paid
       ? `<span class="badge badge-success">Paid</span>`
-      : `<span class="badge badge-danger">Unpaid</span>`;
+      : d.status === "late"
+        ? `<span class="badge badge-warning">Late</span>`
+        : `<span class="badge badge-danger">Unpaid</span>`;
     const overdueClass = !d.is_paid && d.due_date && d.due_date < new Date().toISOString().slice(0,10)
       ? "text-danger" : "";
     return `<tr>

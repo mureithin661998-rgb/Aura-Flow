@@ -66,7 +66,7 @@ const api = {
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      throw new Error(data.error || data.message || `HTTP ${res.status}`);
+      throw new Error(data.message || data.error || `HTTP ${res.status}`);
     }
     return data;
   },
@@ -103,6 +103,30 @@ function fmtCurrency(val) {
 function fmtDate(iso) {
   if (!iso) return "—";
   return new Date(iso).toLocaleDateString("en-KE", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function getReferralContextFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const ref = (params.get("ref") || "").trim();
+  const start = (params.get("start") || "").trim();
+
+  if (ref) {
+    return {
+      referred_by_code: ref,
+      ref,
+      referral_platform: "web",
+    };
+  }
+
+  if (start) {
+    return {
+      referred_by_code: start,
+      start,
+      referral_platform: "telegram",
+    };
+  }
+
+  return {};
 }
 
 // ── Shop context (set per-page using ?shop=<id> query param) ─────────────────

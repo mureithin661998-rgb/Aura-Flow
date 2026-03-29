@@ -173,6 +173,7 @@ document.getElementById("checkout-btn").addEventListener("click", async () => {
   if (!cart.length) return;
   const btn = document.getElementById("checkout-btn");
   const method = document.getElementById("payment-method").value;
+  const totalAmount = cart.reduce((s, c) => s + c.quantity * c.selling_price, 0);
 
   const payload = {
     items: cart.map(c => ({ product_id: c.product_id, quantity: c.quantity })),
@@ -190,6 +191,14 @@ document.getElementById("checkout-btn").addEventListener("click", async () => {
 
   setLoading(btn, true);
   try {
+    if (method === "mpesa") {
+      await api.post("/api/payments/stk-push", {
+        phone: payload.mpesa_phone,
+        amount: Math.round(totalAmount),
+        account_ref: `SHOP${shopId}`,
+        description: "POS checkout",
+      });
+    }
     const data = await api.post(`/api/shops/${shopId}/sales`, payload);
     showReceiptAndReset(data);
   } catch (err) {

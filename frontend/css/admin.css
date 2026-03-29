@@ -1,0 +1,370 @@
+:root {
+  --bg: #f2efe9;
+  --ink: #142321;
+  --muted: #5f6f6c;
+  --panel: #ffffff;
+  --accent: #d95f19;
+  --accent-2: #2f6d63;
+  --line: #d9d4c9;
+  --good: #1f8a4d;
+  --bad: #b33434;
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Outfit", sans-serif;
+  color: var(--ink);
+}
+
+.admin-auth-body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 10%, #ffe7c1, transparent 40%),
+    radial-gradient(circle at 80% 90%, #c0efe4, transparent 45%),
+    linear-gradient(145deg, #f8f4ea 0%, #e8efe9 100%);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.admin-auth-shell {
+  width: 100%;
+  max-width: 440px;
+}
+
+.admin-auth-card {
+  background: color-mix(in srgb, white 85%, #f4efe2 15%);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  padding: 28px;
+  box-shadow: 0 15px 40px rgba(20, 35, 33, 0.12);
+  animation: rise-in 380ms ease-out;
+}
+
+.eyebrow {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.admin-auth-card h1 {
+  font-family: "Space Grotesk", sans-serif;
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.admin-form {
+  margin-top: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-form label {
+  font-size: 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.admin-form input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 15px;
+}
+
+.admin-form button,
+.refresh-btn,
+.logout-btn,
+.nav-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.admin-form button {
+  background: linear-gradient(120deg, var(--accent), #ef9144);
+  color: #fff;
+}
+
+.error-text {
+  color: var(--bad);
+  min-height: 18px;
+  margin-top: 12px;
+}
+
+.admin-body {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f9f5ed 0%, #f3f0e8 100%);
+  display: grid;
+  grid-template-columns: 240px 1fr;
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #14332f, #1f4a44);
+  color: #e8f3ef;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sidebar h1 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ecf7f4;
+  text-align: left;
+}
+
+.nav-btn.active {
+  background: #ffffff;
+  color: #163833;
+}
+
+.logout-btn {
+  margin-top: auto;
+  background: rgba(217, 95, 25, 0.2);
+  color: #ffe7d6;
+}
+
+.main-content {
+  padding: 22px;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.cards-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.filter-bar {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) repeat(2, minmax(180px, 1fr)) auto auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.filter-bar input,
+.filter-bar select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font: inherit;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.ghost-btn,
+.table-action-btn {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ghost-btn {
+  background: transparent;
+  color: var(--ink);
+}
+
+.table-action-btn {
+  background: rgba(47, 109, 99, 0.08);
+  color: var(--accent-2);
+  padding: 7px 10px;
+}
+
+.filter-context {
+  min-height: 20px;
+  margin: 10px 2px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.metric-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  animation: rise-in 300ms ease-out;
+}
+
+.metric-card h4 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.metric-card p {
+  margin: 8px 0 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.table-panel {
+  margin-top: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.table-header h3 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.refresh-btn {
+  background: var(--accent-2);
+  color: #fff;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 11px;
+  border-bottom: 1px solid #ebe6dd;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+th {
+  background: #faf7f0;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.status-chip {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-success,
+.status-paid,
+.status-yes {
+  background: #d8f4e2;
+  color: var(--good);
+}
+
+.status-pending {
+  background: #fff0d9;
+  color: #915b00;
+}
+
+.status-failed {
+  background: #ffdede;
+  color: var(--bad);
+}
+
+.status-not_paid,
+.status-not_issued,
+.status-none,
+.status-joined,
+.status-no {
+  background: #eef1ef;
+  color: #4f605d;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 940px) {
+  .admin-body {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    gap: 10px;
+  }
+
+  .sidebar h1 {
+    margin-right: 12px;
+  }
+
+  .sidebar nav {
+    display: flex;
+    gap: 8px;
+  }
+
+  .logout-btn {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .filter-bar {
+    grid-template-columns: 1fr;
+  }
+}

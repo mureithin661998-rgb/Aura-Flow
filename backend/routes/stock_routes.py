@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify, g
-from database import get_db
+from database import get_db, has_premium_access, get_restock_suggestions
 from auth import token_required
 import logging
 
@@ -13,6 +13,17 @@ def _owned_shop_id(db, shop_id: int) -> bool:
         (shop_id, g.user_id),
     ).fetchone()
     return row is not None
+
+
+def _premium_locked_response(feature: str = "restock"):
+    return jsonify({
+        "error": f"{feature.title()} premium feature is locked",
+        "feature": feature,
+        "paid": False,
+        "amount_required": 20,
+        "message": "To access this feature, pay Ksh 20 via M-Pesa [Pay Now]",
+        "pay_now_endpoint": "/api/premium/pay",
+    }), 402
 
 
 @stock_bp.route("/shops/<int:shop_id>/stock", methods=["GET"])
@@ -191,5 +202,46 @@ def restock(shop_id, product_id):
         db.commit()
         product = db.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
         return jsonify(dict(product)), 200
+    finally:
+        db.close()
+
+
+@stock_bp.route("/shops/<int:shop_id>/stock/restock-suggestions", methods=["GET"])
+@token_required
+def restock_suggestions(shop_id):
+    """Premium feature: suggest items to restock from stock levels and sales trends."""
+    db = get_db()
+    try:
+        if not _owned_shop_id(db, shop_id):
+            return jsonify({"error": "Shop not found"}), 404
+
+        if not has_premium_access(db, g.phone, "restock"):
+            return _premium_locked_response("restock")
+
+        try:
+            days = int(request.args.get("days", 30))
+        except (TypeError, ValueError):
+            return jsonify({"error": "days must be a valid integer"}), 400
+        try:
+            limit = int(request.args.get("limit", 20))
+        except (TypeError, ValueError):
+            return jsonify({"error": "limit must be a valid integer"}), 400
+
+        days = 30 if days < 1 else min(days, 120)
+        limit = 20 if limit < 1 else min(limit, 100)
+
+        suggestions = get_restock_suggestions(db, shop_id=shop_id, days=days, limit=limit)
+        return jsonify({
+            "shop_id": shop_id,
+            "period_days": days,
+            "count": len(suggestions),
+            "suggestions": suggestions,
+        }), 200
+    except Exception as e:
+        logger.exception("Failed to build restock suggestions")
+        return jsonify({
+            "error": "Failed to generate restock suggestions",
+            "details": str(e),
+        }), 500
     finally:
         db.close()

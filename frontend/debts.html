@@ -29,12 +29,45 @@
         <span class="summary-label">Active Debts</span>
         <span class="summary-value" id="active-debts">0</span>
       </div>
+      <div class="summary-card">
+        <span class="summary-label">0-7 Days</span>
+        <span class="summary-value" id="bucket-0-7">KES 0</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">8-30 Days</span>
+        <span class="summary-value" id="bucket-8-30">KES 0</span>
+      </div>
+      <div class="summary-card summary-card--danger">
+        <span class="summary-label">30+ Days</span>
+        <span class="summary-value" id="bucket-30-plus">KES 0</span>
+      </div>
+    </div>
+
+    <div class="madeni-panels">
+      <section class="madeni-panel">
+        <h3>Reminders</h3>
+        <ul id="madeni-reminders" class="madeni-list">
+          <li class="text-muted">No reminders.</li>
+        </ul>
+      </section>
+      <section class="madeni-panel">
+        <h3>Risk Alerts</h3>
+        <ul id="madeni-risks" class="madeni-list">
+          <li class="text-muted">No active risks.</li>
+        </ul>
+      </section>
+      <section class="madeni-panel">
+        <h3>Overdue Customers</h3>
+        <ul id="madeni-overdue" class="madeni-list">
+          <li class="text-muted">No overdue debts.</li>
+        </ul>
+      </section>
     </div>
 
     <!-- Filters -->
     <div class="toolbar">
       <input type="search" id="debt-search" placeholder="Search by customer…"/>
-      <select id="debt-filter">
+      <select id="debt-filter" aria-label="Filter debts by payment status">
         <option value="">All</option>
         <option value="unpaid">Unpaid only</option>
         <option value="paid">Paid only</option>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopkeeper Bot Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <aside class="sidebar">
+      <h1>Admin</h1>
+      <nav>
+        <button data-view="dashboard" class="nav-btn active">Dashboard</button>
+        <button data-view="users" class="nav-btn">Users</button>
+        <button data-view="payments" class="nav-btn">Payments</button>
+        <button data-view="referrals" class="nav-btn">Referrals</button>
+        <button data-view="chain" class="nav-btn">Referral Chain</button>
+        <button data-view="earnings" class="nav-btn">Earnings</button>
+      </nav>
+      <button id="logout-btn" class="logout-btn">Logout</button>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-header">
+        <h2 id="view-title">Dashboard</h2>
+        <p id="admin-name">Welcome</p>
+      </header>
+
+      <section id="cards-section" class="cards-grid"></section>
+
+      <section id="filter-bar" class="filter-bar">
+        <input id="table-search" type="search" placeholder="Search by user, phone, referral, or payment" />
+        <select id="payment-status-filter" aria-label="Filter by payment status" title="Filter by payment status">
+          <option value="">All payment statuses</option>
+          <option value="success">Paid</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+          <option value="not_paid">Not paid</option>
+        </select>
+        <select id="reward-status-filter" aria-label="Filter by reward status" title="Filter by reward status">
+          <option value="">All reward statuses</option>
+          <option value="issued">Issued</option>
+          <option value="not_issued">Not issued</option>
+          <option value="pending">Pending</option>
+          <option value="paid">Paid</option>
+          <option value="failed">Failed</option>
+        </select>
+        <button id="apply-filters-btn" class="refresh-btn" type="button">Apply</button>
+        <button id="clear-filters-btn" class="ghost-btn" type="button">Clear</button>
+      </section>
+
+      <p id="filter-context" class="filter-context"></p>
+
+      <section class="table-panel">
+        <div class="table-header">
+          <h3 id="table-title">Recent Data</h3>
+          <button id="refresh-btn" class="refresh-btn">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/admin.js"></script>
+  </body>
+</html>
