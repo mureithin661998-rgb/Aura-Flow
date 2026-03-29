@@ -6,11 +6,12 @@ param(
     [int]$Port = 5000
 )
 
-$VenvPython = "c:\Users\morris\Documents\.venv\Scripts\python.exe"
+$VenvPython = Join-Path $PSScriptRoot ".." ".venv" "Scripts" "python.exe"
+$VenvPython = [System.IO.Path]::GetFullPath($VenvPython)
 $BackendDir  = Join-Path $PSScriptRoot "backend"
 
 if (-not (Test-Path $VenvPython)) {
-    Write-Error "Python venv not found at $VenvPython. Run: python -m venv c:\Users\morris\Documents\.venv"
+    Write-Error "Python venv not found at $VenvPython. Run: python -m venv .venv (from the Documents folder)"
     exit 1
 }
 

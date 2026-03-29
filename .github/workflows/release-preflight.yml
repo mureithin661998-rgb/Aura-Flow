@@ -1,0 +1,78 @@
+name: Release Preflight
+
+on:
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  preflight-production-config:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run production preflight checks
+        env:
+          ENVIRONMENT: production
+          SECRET_KEY: ci-secret-1234567890
+          JWT_SECRET_KEY: ci-jwt-secret-1234567890
+          JWT_EXPIRY_HOURS: "4"
+          ALLOWED_ORIGINS: https://shop.example.com,https://admin.example.com
+          MPESA_CONSUMER_KEY: ci-key
+          MPESA_CONSUMER_SECRET: ci-secret
+          MPESA_SHORTCODE: "600111"
+          MPESA_PASSKEY: ci-passkey
+          MPESA_CALLBACK_SECRET: ci-callback-secret
+          MPESA_CALLBACK_URL: https://api.example.com/api/premium/callback
+          MPESA_REFERRAL_CALLBACK_URL: https://api.example.com/payments/callback
+          MPESA_MOCK_MODE: "false"
+          ADMIN_PASSWORD: StrongCiPass123
+        run: |
+          python qa-archive/preflight_production_check.py
+
+  api-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Start backend for smoke test
+        working-directory: backend
+        env:
+          ENVIRONMENT: development
+          MPESA_MOCK_MODE: "true"
+          MPESA_CALLBACK_SECRET: ci-callback-secret
+          MPESA_CALLBACK_URL: http://127.0.0.1:5000/api/premium/callback
+          MPESA_REFERRAL_CALLBACK_URL: http://127.0.0.1:5000/payments/callback
+        run: |
+          nohup python app.py > ../server_out.txt 2> ../server_err.txt &
+          sleep 5
+
+      - name: Health check
+        run: curl --fail http://127.0.0.1:5000/health
+
+      - name: Run Madeni smoke test
+        env:
+          BASE_URL: http://127.0.0.1:5000
+        run: python qa-archive/qa_madeni_api_test.py
